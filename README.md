@@ -22,10 +22,10 @@
 
 - **`01`** [**jlu-drcom-ng**](https://github.com/hZsFN/jlu-drcom-ng) — 吉大校园网 Dr.COM 客户端（Python + Flet HUD，`★17`）
 - **`02`** [**dsh-default-model-lock**](https://github.com/hZsFN/dsh-default-model-lock) — DeepSeek Harness 默认模型锁定插件（`★2`）
-- **`03`** [**aero-cull**](https://github.com/hZsFN/aero-cull) — 索尼 `.ARW` 航空摄影 AI 选片工作台（YOLO11 + CLIP）
-- **`04`** [**dsh-swarm**](https://github.com/hZsFN/dsh-swarm) — DeepSeek Harness 多智能体蜂群编排插件
-- **`05`** [**lava-city**](https://github.com/hZsFN/lava-city) — 熔心孤塔 · Molten Heart Spire（Three.js 3D 动作塔防）
-- **`06`** [**we-exec-guard**](https://github.com/hZsFN/we-exec-guard) — Wallpaper Engine 原生拦截防护工具（Rust + Win32 / ETW）
+- **`03`** [**lava-city**](https://github.com/hZsFN/lava-city) — 熔心孤塔 · Molten Heart Spire（Three.js 3D 动作塔防）
+- **`04`** [**we-exec-guard**](https://github.com/hZsFN/we-exec-guard) — Wallpaper Engine 原生拦截防护工具（Rust + Win32 / ETW）
+- **`05`** [**aero-cull**](https://github.com/hZsFN/aero-cull) — 索尼 `.ARW` 航空摄影 AI 选片工作台（YOLO11 + CLIP）
+- **`06`** [**dsh-swarm**](https://github.com/hZsFN/dsh-swarm) — DeepSeek Harness 多智能体蜂群编排插件
 
 <br />
 
@@ -47,7 +47,7 @@ STATUS    ONLINE · 稼働中 · POWERED BY 哈基米 ⚡
 <p align="center">
   <a href="https://github.com/hZsFN/jlu-drcom-ng"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-jlu-drcom-ng-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/card-jlu-drcom-ng-light.svg" /><img alt="jlu-drcom-ng" src="./assets/card-jlu-drcom-ng-light.svg" width="49%" /></picture></a>&nbsp;<a href="https://github.com/hZsFN/dsh-default-model-lock"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-dsh-default-model-lock-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/card-dsh-default-model-lock-light.svg" /><img alt="dsh-default-model-lock" src="./assets/card-dsh-default-model-lock-light.svg" width="49%" /></picture></a>
   <br />
-  <a href="https://github.com/hZsFN/aero-cull"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-aero-cull-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/card-aero-cull-light.svg" /><img alt="aero-cull" src="./assets/card-aero-cull-light.svg" width="49%" /></picture></a>&nbsp;<a href="https://github.com/hZsFN/dsh-swarm"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-dsh-swarm-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/card-dsh-swarm-light.svg" /><img alt="dsh-swarm" src="./assets/card-dsh-swarm-light.svg" width="49%" /></picture></a>
+  <a href="https://github.com/hZsFN/lava-city"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-lava-city-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/card-lava-city-light.svg" /><img alt="lava-city" src="./assets/card-lava-city-light.svg" width="49%" /></picture></a>&nbsp;<a href="https://github.com/hZsFN/we-exec-guard"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-we-exec-guard-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/card-we-exec-guard-light.svg" /><img alt="we-exec-guard" src="./assets/card-we-exec-guard-light.svg" width="49%" /></picture></a>
 </p>
 
 <br />
@@ -57,13 +57,13 @@ STATUS    ONLINE · 稼働中 · POWERED BY 哈基米 ⚡
 
 ### `SEC-02 // EXPERIMENT BENCH · PILLARS 05 — 06`
 
-<sub>把内核级防御、WebGL 3D Boss 战和奇奇怪怪的灵感放进同一个烧瓶里摇匀。</sub>
+<sub>把航展战机 AI 视觉选片和多智能体蜂群协作放进同一个烧瓶里摇匀。</sub>
 
 <br />
 
-<a href="https://github.com/hZsFN/lava-city"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-lava-city-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/card-lava-city-light.svg" /><img alt="lava-city" src="./assets/card-lava-city-light.svg" width="58%" /></picture></a>
+<a href="https://github.com/hZsFN/aero-cull"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-aero-cull-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/card-aero-cull-light.svg" /><img alt="aero-cull" src="./assets/card-aero-cull-light.svg" width="58%" /></picture></a>
 
-<a href="https://github.com/hZsFN/we-exec-guard"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-we-exec-guard-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/card-we-exec-guard-light.svg" /><img alt="we-exec-guard" src="./assets/card-we-exec-guard-light.svg" width="58%" /></picture></a>
+<a href="https://github.com/hZsFN/dsh-swarm"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-dsh-swarm-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/card-dsh-swarm-light.svg" /><img alt="dsh-swarm" src="./assets/card-dsh-swarm-light.svg" width="58%" /></picture></a>
 
 <br clear="both" />
 

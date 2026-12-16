@@ -7,11 +7,11 @@
 
   <!-- Giant Hollow Index Watermark (Ref 6 "05" motif) -->
   <text x="352" y="122" font-family="'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="68" font-weight="800"
-        fill="none" stroke="#D8E2F0" stroke-width="1.2">05</text>
+        fill="none" stroke="#D8E2F0" stroke-width="1.2">03</text>
 
   <!-- Top Foundation High-Contrast Label Bar + Yellow Dot -->
   <rect x="18" y="16" width="154" height="19" fill="#0B0F19"/>
-  <text x="26" y="29" font-family="'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="#FFFFFF">PILLAR 05 // 3D</text>
+  <text x="26" y="29" font-family="'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="#FFFFFF">PILLAR 03 // 3D</text>
   <rect x="163" y="20" width="4" height="11" fill="#FACC15"/>
 
   <rect x="178" y="16" width="77" height="19" fill="#EDE9FE" stroke="#7C3AED" stroke-width="0.8"/>
