@@ -32,7 +32,7 @@
 ```text
 VEC_LOCK  [PYTHON · RUST · JS/TS · THREE.JS · KOTLIN]
 FOCUS     AI AGENT TOOLING // NATIVE HUD & SECURITY // AVIATION CV
-STATUS    ONLINE · 稼働中 · POWERED BY 哈基米 ⚡
+STATUS    ONLINE · 稼働中 · POWERED BY 哈基米 & 大肥鱼 ⚡
 ```
 
 <br clear="both" />
