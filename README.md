@@ -99,7 +99,7 @@ STATUS    ONLINE · 稼働中 · POWERED BY 哈基米 ⚡
 <br />
 
 <!-- ================= 07 · ASYMMETRIC ARCHIVE INDEX x FLOATING WHALE MAIDS (#3 CUTOUT) ================= -->
-<img align="right" width="44%" src="./assets/whale-maids.png" alt="Whale Maid Rain" />
+<img align="right" width="44%" src="./assets/whale-maids.gif" alt="Whale Maid Rain" />
 
 ### `SEC-03 // MORE PUBLIC ARCHIVES`
 
