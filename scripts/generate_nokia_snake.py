@@ -65,59 +65,65 @@ TURN_TO_DEG = {
 
 THEMES: dict[str, dict[str, Any]] = {
     "dark": {
-        "bg": "#0A0F14",
-        "screen_bg": "#04080E",
-        "border": "#1D2B38",
-        "screen_border": "#162A3E",
-        "cross": "#33556B",
-        "grid_line": "#0F2238",
+        "bg": "#070B14",
+        "screen_bg": "#040812",
+        "border": "#1E2D4A",
+        "border_hi": "#334E7A",
+        "screen_border": "#1D3557",
+        "bar_bg": "#1D4ED8",
+        "bar_fg": "#F8FAFC",
+        "yellow": "#FACC15",
+        "grid_line": "#0F223D",
         "text": "#F1F5F9",
         "text_sub": "#94A3B8",
-        "text_muted": "#5C7085",
-        "cyan": "#22D3EE",
-        "amber": "#F5A623",
-        "magenta": "#F43F8E",
-        # Classic Nokia CRT bright lime-green snake + dark scale pattern + glowing cyan/blue dot cells
+        "text_muted": "#607594",
+        "cyan": "#38BDF8",
+        "amber": "#F5C451",
+        "magenta": "#A855F7",
+        # Classic Nokia CRT bright lime-green snake + dark scale pattern + glowing cobalt/cyan dot cells
         "snake_body": "#5CE65C",
         "snake_hi": "#D9F99D",
         "snake_pattern": "#14451E",
         "snake_eye": "#020617",
-        "snake_tongue": "#F43F8E",
+        "snake_tongue": "#FACC15",
         "cell_empty": "#0A1726",
         "cell_levels": [
             "#0A1726",  # 0 (empty)
-            "#15467A",  # 1
-            "#1D6FA5",  # 2
-            "#22A6D8",  # 3
-            "#38E8FF",  # 4
+            "#1E3A8A",  # 1
+            "#1D4ED8",  # 2
+            "#38BDF8",  # 3
+            "#A855F7",  # 4 (singularity violet peak!)
         ],
     },
     "light": {
-        "bg": "#F8FAFC",
-        "screen_bg": "#EEF5F0",
-        "border": "#D4DEE8",
-        "screen_border": "#B8C9BE",
-        "cross": "#8BA5BC",
-        "grid_line": "#D7E3DB",
-        "text": "#0F172A",
+        "bg": "#F5F7FA",
+        "screen_bg": "#EEF3FA",
+        "border": "#CBD5E1",
+        "border_hi": "#0F172A",
+        "screen_border": "#94A3B8",
+        "bar_bg": "#0B0F19",
+        "bar_fg": "#FFFFFF",
+        "yellow": "#FACC15",
+        "grid_line": "#D8E2F0",
+        "text": "#0B0F19",
         "text_sub": "#475569",
-        "text_muted": "#7C90A6",
+        "text_muted": "#7C8EA6",
         "cyan": "#0284C7",
         "amber": "#D97706",
-        "magenta": "#DB2777",
-        # Classic Nokia LCD crisp emerald-forest green snake on soft mint-gray matrix
+        "magenta": "#7C3AED",
+        # Classic Nokia LCD crisp emerald-forest green snake on blueprint grid
         "snake_body": "#15803D",
         "snake_hi": "#4ADE80",
         "snake_pattern": "#052E16",
         "snake_eye": "#020617",
         "snake_tongue": "#DB2777",
-        "cell_empty": "#E2ECE5",
+        "cell_empty": "#E2E8F0",
         "cell_levels": [
-            "#E2ECE5",  # 0 (empty)
+            "#E2E8F0",  # 0 (empty)
             "#93C5FD",  # 1
-            "#38BDF8",  # 2
-            "#0284C7",  # 3
-            "#0369A1",  # 4
+            "#3B82F6",  # 2
+            "#1D4ED8",  # 3
+            "#7C3AED",  # 4
         ],
     },
 }
@@ -721,13 +727,13 @@ def render_nokia_svg(
         grid_paths.append(f"M0,{gy} H{board_w}")
     grid_d = " ".join(grid_paths)
 
-    # Corner crosshairs on outer HUD frame
+    # Sharp architectural corner brackets (Refs 1, 2, 6)
     cross = (
-        f'<path d="M10,16 H20 M15,11 V21 '
-        f'M{svg_w - 20},16 H{svg_w - 10} M{svg_w - 15},11 V21 '
-        f'M10,{svg_h - 16} H20 M15,{svg_h - 21} V{svg_h - 11} '
-        f'M{svg_w - 20},{svg_h - 16} H{svg_w - 10} M{svg_w - 15},{svg_h - 21} V{svg_h - 11}" '
-        f'stroke="{c["cross"]}" stroke-width="1" stroke-linecap="square"/>'
+        f'<path d="M7,15 V7 H15 '
+        f'M{svg_w - 15},7 H{svg_w - 7} V15 '
+        f'M7,{svg_h - 15} V{svg_h - 7} H15 '
+        f'M{svg_w - 15},{svg_h - 7} H{svg_w - 7} V{svg_h - 15}" '
+        f'fill="none" stroke="{c["border_hi"]}" stroke-width="1.2"/>'
     )
 
     glow_def = (
@@ -754,18 +760,19 @@ def render_nokia_svg(
     }}
   </style>
 
-  <!-- Outer HUD Container -->
-  <rect x="0.5" y="0.5" width="{svg_w - 1}" height="{svg_h - 1}" rx="12" fill="{c['bg']}" stroke="{c['border']}" stroke-width="1"/>
+  <!-- Outer Architectural Frame -->
+  <rect x="0.5" y="0.5" width="{svg_w - 1}" height="{svg_h - 1}" rx="6" fill="{c['bg']}" stroke="{c['border']}" stroke-width="1"/>
   {cross}
 
-  <!-- Top Nokia HUD Header -->
-  <polygon points="46,24 49.5,27.5 46,31 42.5,27.5" fill="{c['snake_body']}"/>
-  <text x="58" y="31" font-family="{FONT_MONO}" font-size="11" font-weight="700" letter-spacing="1.8" fill="{c['text']}">NOKIA SNAKE II // CONTRIBUTION MATRIX</text>
-  <text x="914" y="31" text-anchor="end" font-family="{FONT_MONO}" font-size="10" letter-spacing="1.2" fill="{c['text_muted']}">CONTRIBS {total_contribs} · FOODS {foods_total} · LEN {start_len:02d} → {max_len:02d}</text>
-  <line x1="42" y1="42" x2="918" y2="42" stroke="{c['border']}" stroke-width="0.9"/>
+  <!-- Top Foundation High-Contrast Label Bar + Yellow Marker -->
+  <rect x="40" y="16" width="336" height="20" fill="{c['bar_bg']}"/>
+  <text x="50" y="29.5" font-family="{FONT_MONO}" font-size="10" font-weight="700" letter-spacing="1.6" fill="{c['bar_fg']}">SEC-06 // NOKIA SNAKE II MATRIX</text>
+  <rect x="367" y="20" width="4" height="12" fill="{c['yellow']}"/>
+  <text x="920" y="29.5" text-anchor="end" font-family="{FONT_MONO}" font-size="10" letter-spacing="1.2" fill="{c['text_muted']}">CONTRIBS {total_contribs} · FOODS {foods_total} · LEN {start_len:02d} → {max_len:02d}</text>
+  <line x1="40" y1="43" x2="920" y2="43" stroke="{c['border']}" stroke-width="0.9"/>
 
   <!-- Retro Dot-Matrix LCD Screen Bezel -->
-  <rect x="40" y="54" width="880" height="126" rx="7" fill="{c['screen_bg']}" stroke="{c['screen_border']}" stroke-width="1.2"/>
+  <rect x="40" y="54" width="880" height="126" rx="4" fill="{c['screen_bg']}" stroke="{c['screen_border']}" stroke-width="1.2"/>
 
   <!-- Scaled 53x7 Pixel Matrix -->
   <g transform="translate({board_ox:.1f}, {board_oy:.1f}) scale({scale:.5f})">

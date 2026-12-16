@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
 """
-Dual-theme Tactical HUD x Anime Profile SVG Generator for @hZsFN (hZs-1).
+Dual-theme "THE FOUNDATION // TIMELESS ARCHIVE x STARLIGHT CLOCKWORK"
+SVG Generator for @hZsFN (hZs-1).
 
-Generates dark & light theme SVG assets hosted directly in the repository:
-  - assets/hero-{dark,light}.svg
+Visual DNA synthesized from refs 1, 2, 6, 7:
+  - Light Mode (Daylight Architectural Monograph):
+      Crisp blueprint paper (#F5F7FA / #FFFFFF), stark black label bars (#0B0F19)
+      with neon-yellow square markers (#FACC15), Klein/Blueprint cobalt blue (#1D4ED8),
+      singularity violet (#7C3AED), hollow outline index typography, barcodes & scales.
+  - Dark Mode (Abyssal Rift x Starlight Clockwork):
+      Deep starlight cosmos (#070B14 / #0B1120), holographic astrolabe blue (#38BDF8 / #3B82F6),
+      gilded clockwork gold (#F5C451 / #FACC15), rift singularity violet (#A855F7),
+      crisp geometric reticles & starlight dots.
+
+Generates:
+  - assets/identity-bar-{dark,light}.svg
   - assets/card-{repo}-{dark,light}.svg  (6 pinned featured missions)
   - assets/telemetry-{dark,light}.svg
   - assets/footer-{dark,light}.svg
-
-Can run with live GitHub REST API data (via GITHUB_TOKEN / gh CLI / public API)
-or fall back gracefully to cached snapshot metrics.
 """
 
 from __future__ import annotations
@@ -18,8 +26,6 @@ import html
 import json
 import os
 import subprocess
-import sys
-import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,66 +45,77 @@ FONT_MONO = (
     "Consolas, 'Liberation Mono', monospace"
 )
 
-# Palette: Arknights Ceobe (amber gold + magenta iris) x Avionics HUD (electric cyan)
 THEMES: dict[str, dict[str, str]] = {
     "dark": {
-        "bg": "#0A0F14",
-        "bg_card": "#0D131A",
-        "bg_panel": "#080C11",
-        "bg_pill": "#131C26",
-        "border": "#1D2B38",
-        "border_hi": "#294052",
-        "grid": "#131D27",
-        "cross": "#33556B",
+        "bg": "#070B14",
+        "bg_card": "#0B1120",
+        "bg_panel": "#090E1B",
+        "bg_pill": "#111B30",
+        "border": "#1E2D4A",
+        "border_hi": "#334E7A",
+        "grid": "#101B30",
+        "cross": "#3B5B8C",
+        "bar_bg": "#1D4ED8",
+        "bar_bg_dark": "#0F172A",
+        "bar_fg": "#F8FAFC",
         "text": "#F1F5F9",
         "text_sub": "#94A3B8",
-        "text_muted": "#5C7085",
-        "cyan": "#22D3EE",
-        "cyan_dim": "#0E3A47",
-        "amber": "#F5A623",
-        "amber_dim": "#3B280D",
-        "magenta": "#F43F8E",
-        "magenta_dim": "#3B1228",
-        "green": "#10B981",
-        "green_dim": "#0C3327",
-        "rust": "#F97316",
-        "blue": "#38BDF8",
-        "track": "#16202B",
+        "text_muted": "#607594",
+        "outline_text": "#1D3254",
+        "cobalt": "#3B82F6",
+        "cobalt_dim": "#10254A",
+        "cyan": "#38BDF8",
+        "cyan_dim": "#0D2A42",
+        "violet": "#A855F7",
+        "violet_dim": "#2B1545",
+        "gold": "#F5C451",
+        "gold_dim": "#33260B",
+        "yellow": "#FACC15",
+        "green": "#34D399",
+        "green_dim": "#0B2E26",
+        "rust": "#FB923C",
+        "track": "#162238",
     },
     "light": {
-        "bg": "#F8FAFC",
+        "bg": "#F5F7FA",
         "bg_card": "#FFFFFF",
-        "bg_panel": "#F1F5F9",
-        "bg_pill": "#EFF4F8",
-        "border": "#D4DEE8",
-        "border_hi": "#94AFC7",
-        "grid": "#E6EEF5",
-        "cross": "#8BA5BC",
-        "text": "#0F172A",
+        "bg_panel": "#F0F4F9",
+        "bg_pill": "#EEF3FA",
+        "border": "#CBD5E1",
+        "border_hi": "#0F172A",
+        "grid": "#E4EBF4",
+        "cross": "#64748B",
+        "bar_bg": "#0B0F19",
+        "bar_bg_dark": "#0B0F19",
+        "bar_fg": "#FFFFFF",
+        "text": "#0B0F19",
         "text_sub": "#475569",
-        "text_muted": "#7C90A6",
+        "text_muted": "#7C8EA6",
+        "outline_text": "#D8E2F0",
+        "cobalt": "#1D4ED8",
+        "cobalt_dim": "#DBEAFE",
         "cyan": "#0284C7",
         "cyan_dim": "#E0F2FE",
-        "amber": "#D97706",
-        "amber_dim": "#FEF3C7",
-        "magenta": "#DB2777",
-        "magenta_dim": "#FCE7F3",
+        "violet": "#7C3AED",
+        "violet_dim": "#EDE9FE",
+        "gold": "#B45309",
+        "gold_dim": "#FEF3C7",
+        "yellow": "#FACC15",
         "green": "#059669",
         "green_dim": "#D1FAE5",
         "rust": "#EA580C",
-        "blue": "#2563EB",
         "track": "#E2E8F0",
     },
 }
 
 LANG_COLORS: dict[str, dict[str, str]] = {
-    "Python": {"dark": "#38BDF8", "light": "#0284C7"},
-    "JavaScript": {"dark": "#F5A623", "light": "#D97706"},
+    "HTML": {"dark": "#A855F7", "light": "#7C3AED"},
+    "Python": {"dark": "#38BDF8", "light": "#1D4ED8"},
+    "JavaScript": {"dark": "#F5C451", "light": "#D97706"},
     "TypeScript": {"dark": "#60A5FA", "light": "#2563EB"},
     "Rust": {"dark": "#FB923C", "light": "#EA580C"},
-    "HTML": {"dark": "#F43F8E", "light": "#DB2777"},
     "Dart": {"dark": "#2DD4BF", "light": "#0D9488"},
-    "Kotlin": {"dark": "#A78BFA", "light": "#7C3AED"},
+    "Kotlin": {"dark": "#C084FC", "light": "#9333EA"},
     "C": {"dark": "#94A3B8", "light": "#64748B"},
     "Other": {"dark": "#64748B", "light": "#94A3B8"},
 }
@@ -106,9 +123,10 @@ LANG_COLORS: dict[str, dict[str, str]] = {
 PINNED_MISSIONS: list[dict[str, Any]] = [
     {
         "repo": "jlu-drcom-ng",
-        "code": "MISSION 01",
-        "badge": "FLAGSHIP · HUD",
-        "accent": "cyan",
+        "num": "01",
+        "code": "PILLAR 01 // HUD",
+        "badge": "FLAGSHIP",
+        "accent": "cobalt",
         "icon": "hud",
         "title": "jlu-drcom-ng",
         "line1": "吉大校园网 Dr.COM 认证客户端 · Python + Flet HUD 面板",
@@ -118,45 +136,49 @@ PINNED_MISSIONS: list[dict[str, Any]] = [
     },
     {
         "repo": "dsh-default-model-lock",
-        "code": "MISSION 02",
-        "badge": "DSH PLUGIN",
-        "accent": "amber",
+        "num": "02",
+        "code": "PILLAR 02 // DSH",
+        "badge": "MODEL LOCK",
+        "accent": "gold",
         "icon": "lock",
         "title": "dsh-default-model-lock",
         "line1": "DeepSeek Harness 全局默认模型锁定插件",
         "line2": "会话内自由切换模型不再污染全局默认，完整保留推理档位",
         "lang": "JavaScript",
-        "tags": ["Cordis", "DSH", "Model Lock"],
+        "tags": ["Cordis", "DSH", "Pin"],
     },
     {
         "repo": "aero-cull",
-        "code": "MISSION 03",
-        "badge": "AVIATION · CV",
-        "accent": "blue",
+        "num": "03",
+        "code": "PILLAR 03 // CV",
+        "badge": "AVIATION",
+        "accent": "cyan",
         "icon": "jet",
         "title": "aero-cull",
         "line1": "索尼 .ARW 航空摄影高速本地 AI 选片工作台",
         "line2": "YOLO11-seg 轮廓测锐 + CLIP 机翼水汽涡识别 + .xmp 联动",
         "lang": "Python",
-        "tags": ["YOLO11", "CLIP", "FastRawViewer"],
+        "tags": ["YOLO11", "CLIP", "Sony .ARW"],
     },
     {
         "repo": "dsh-swarm",
-        "code": "MISSION 04",
-        "badge": "MULTI-AGENT",
-        "accent": "amber",
+        "num": "04",
+        "code": "PILLAR 04 // AGENT",
+        "badge": "SWARM",
+        "accent": "violet",
         "icon": "swarm",
         "title": "dsh-swarm",
         "line1": "DeepSeek Harness 多智能体蜂群协作编排插件",
         "line2": "共享留言板、git worktree 隔离、停滞看门狗与中文总览 UI",
         "lang": "JavaScript",
-        "tags": ["Swarm", "Worktree", "Watchdog"],
+        "tags": ["Multi-Agent", "Worktree", "UI"],
     },
     {
         "repo": "lava-city",
-        "code": "MISSION 05",
-        "badge": "3D ACTION",
-        "accent": "magenta",
+        "num": "05",
+        "code": "PILLAR 05 // 3D",
+        "badge": "BOSS RUSH",
+        "accent": "violet",
         "icon": "spire",
         "title": "lava-city",
         "line1": "熔心孤塔 · Molten Heart Spire（第一人称塔防 × Boss 战）",
@@ -166,9 +188,10 @@ PINNED_MISSIONS: list[dict[str, Any]] = [
     },
     {
         "repo": "we-exec-guard",
-        "code": "MISSION 06",
-        "badge": "RUST · GUARD",
-        "accent": "rust",
+        "num": "06",
+        "code": "PILLAR 06 // RUST",
+        "badge": "GUARD",
+        "accent": "cobalt",
         "icon": "shield",
         "title": "we-exec-guard",
         "line1": "Wallpaper Engine 可执行文件探测与实时拦截防护工具",
@@ -178,9 +201,8 @@ PINNED_MISSIONS: list[dict[str, Any]] = [
     },
 ]
 
-# Fallback snapshot (updated automatically when API is reachable)
 FALLBACK_STATS: dict[str, Any] = {
-    "public_original_repos": 14,
+    "public_original_repos": 15,
     "total_stars": 25,
     "total_forks": 1,
     "repo_stars": {
@@ -219,13 +241,11 @@ def fetch_json_http(url: str, token: str | None) -> Any:
 
 
 def fetch_live_stats() -> dict[str, Any]:
-    """Fetch public original repo stats via GitHub API or gh CLI."""
     if os.environ.get("PROFILE_OFFLINE") == "1":
         return FALLBACK_STATS
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     repos: list[dict[str, Any]] | None = None
-
     try:
         repos = fetch_json_http(
             f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=owner",
@@ -251,10 +271,7 @@ def fetch_live_stats() -> dict[str, Any]:
 
     total_stars = sum(int(r.get("stargazers_count", 0)) for r in pub_orig)
     total_forks = sum(int(r.get("forks_count", 0)) for r in pub_orig)
-    repo_stars = {
-        r["name"]: int(r.get("stargazers_count", 0))
-        for r in pub_orig
-    }
+    repo_stars = {r["name"]: int(r.get("stargazers_count", 0)) for r in pub_orig}
 
     lang_totals: dict[str, int] = {}
     for r in pub_orig:
@@ -296,310 +313,215 @@ def fetch_live_stats() -> dict[str, Any]:
     }
 
 
-def corner_crosshairs(w: int, h: int, color: str, pad: int = 16, arm: int = 7) -> str:
-    pts = [(pad, pad), (w - pad, pad), (pad, h - pad), (w - pad, h - pad)]
-    lines = []
-    for x, y in pts:
-        lines.append(
-            f'<path d="M{x - arm},{y} H{x + arm} M{x},{y - arm} V{y + arm}" '
-            f'stroke="{color}" stroke-width="1" stroke-linecap="square"/>'
-        )
-    return "\n  ".join(lines)
+def barcode_svg(x: int, y: int, h: int, color: str, accent: str) -> str:
+    """Architectural monograph barcode strip inspired by refs 2 & 6."""
+    widths = [2, 1, 3, 1, 1, 2, 1, 4, 1, 2, 1, 1, 3, 2, 1, 2, 1, 3]
+    out = []
+    cx = x
+    for i, bw in enumerate(widths):
+        col = accent if i in (7, 12) else color
+        out.append(f'<rect x="{cx}" y="{y}" width="{bw}" height="{h}" fill="{col}" opacity="0.85"/>')
+        cx += bw + (2 if i % 3 == 0 else 1.5)
+    return "".join(out)
+
+
+def corner_brackets(w: int, h: int, color: str, pad: int = 8, arm: int = 8) -> str:
+    return (
+        f'<path d="M{pad},{pad + arm} V{pad} H{pad + arm} '
+        f'M{w - pad - arm},{pad} H{w - pad} V{pad + arm} '
+        f'M{pad},{h - pad - arm} V{h - pad} H{pad + arm} '
+        f'M{w - pad - arm},{h - pad} H{w - pad} V{h - pad - arm}" '
+        f'fill="none" stroke="{color}" stroke-width="1.2"/>'
+    )
 
 
 def mission_icon(icon_type: str, accent: str, accent_dim: str, muted: str) -> str:
-    """Clean 36x36 tactical vector emblems for each mission card."""
     if icon_type == "hud":
-        # Concentric HUD reticle (homage to jlu-drcom-ng)
         return f"""
-    <g transform="translate(410, 26)">
-      <circle cx="18" cy="18" r="16" fill="{accent_dim}" stroke="{accent}" stroke-width="1" stroke-dasharray="3 3" opacity="0.9"/>
-      <polygon points="18,6 30,18 18,30 6,18" fill="none" stroke="{accent}" stroke-width="1.3"/>
+    <g transform="translate(414, 24)">
+      <circle cx="18" cy="18" r="16" fill="{accent_dim}" stroke="{accent}" stroke-width="1" stroke-dasharray="3 3"/>
+      <polygon points="18,6 30,18 18,30 6,18" fill="none" stroke="{accent}" stroke-width="1.4"/>
       <line x1="2" y1="18" x2="10" y2="18" stroke="{accent}" stroke-width="1"/>
       <line x1="26" y1="18" x2="34" y2="18" stroke="{accent}" stroke-width="1"/>
-      <line x1="18" y1="2" x2="18" y2="10" stroke="{accent}" stroke-width="1"/>
-      <line x1="18" y1="26" x2="18" y2="34" stroke="{accent}" stroke-width="1"/>
       <circle cx="18" cy="18" r="2.6" fill="{accent}"/>
     </g>"""
     if icon_type == "lock":
-        # Chip + padlock pin
         return f"""
-    <g transform="translate(410, 26)">
-      <rect x="3" y="3" width="30" height="30" rx="6" fill="{accent_dim}" stroke="{accent}" stroke-width="1" opacity="0.9"/>
+    <g transform="translate(414, 24)">
+      <rect x="2" y="2" width="32" height="32" rx="3" fill="{accent_dim}" stroke="{accent}" stroke-width="1"/>
       <path d="M13,16 V13 A5,5 0 0,1 23,13 V16" fill="none" stroke="{accent}" stroke-width="1.6" stroke-linecap="round"/>
-      <rect x="11" y="16" width="14" height="11" rx="2.2" fill="none" stroke="{accent}" stroke-width="1.5"/>
+      <rect x="11" y="16" width="14" height="11" rx="1.8" fill="none" stroke="{accent}" stroke-width="1.5"/>
       <circle cx="18" cy="21" r="1.7" fill="{accent}"/>
-      <line x1="18" y1="22.5" x2="18" y2="24.5" stroke="{accent}" stroke-width="1.4" stroke-linecap="round"/>
     </g>"""
     if icon_type == "jet":
-        # Swept-wing jet silhouette inside viewfinder brackets
         return f"""
-    <g transform="translate(410, 26)">
-      <rect x="3" y="3" width="30" height="30" rx="6" fill="{accent_dim}" stroke="{accent}" stroke-width="1" opacity="0.9"/>
-      <path d="M7,11 V7 H11 M25,7 H29 V11 M7,25 V29 H11 M25,29 H29 V25" fill="none" stroke="{muted}" stroke-width="1.1"/>
+    <g transform="translate(414, 24)">
+      <rect x="2" y="2" width="32" height="32" rx="3" fill="{accent_dim}" stroke="{accent}" stroke-width="1"/>
+      <path d="M7,11 V7 H11 M25,7 H29 V11 M7,25 V29 H11 M25,29 H29 V25" fill="none" stroke="{muted}" stroke-width="1"/>
       <path d="M18,7 L20.2,15 L29,21 L29,23 L20.2,20.5 L19.6,25.5 L23,27.5 L23,29 L18,27.6 L13,29 L13,27.5 L16.4,25.5 L15.8,20.5 L7,23 L7,21 L15.8,15 Z" fill="{accent}"/>
     </g>"""
     if icon_type == "swarm":
-        # Multi-agent connected hexagonal nodes
         return f"""
-    <g transform="translate(410, 26)">
-      <rect x="3" y="3" width="30" height="30" rx="6" fill="{accent_dim}" stroke="{accent}" stroke-width="1" opacity="0.9"/>
-      <line x1="18" y1="10" x2="11" y2="22" stroke="{accent}" stroke-width="1.2" opacity="0.75"/>
-      <line x1="18" y1="10" x2="25" y2="22" stroke="{accent}" stroke-width="1.2" opacity="0.75"/>
-      <line x1="11" y1="22" x2="25" y2="22" stroke="{accent}" stroke-width="1.2" opacity="0.75"/>
-      <line x1="18" y1="10" x2="18" y2="18.5" stroke="{accent}" stroke-width="1.2"/>
+    <g transform="translate(414, 24)">
+      <rect x="2" y="2" width="32" height="32" rx="3" fill="{accent_dim}" stroke="{accent}" stroke-width="1"/>
+      <line x1="18" y1="10" x2="11" y2="23" stroke="{accent}" stroke-width="1.2" opacity="0.75"/>
+      <line x1="18" y1="10" x2="25" y2="23" stroke="{accent}" stroke-width="1.2" opacity="0.75"/>
+      <line x1="11" y1="23" x2="25" y2="23" stroke="{accent}" stroke-width="1.2" opacity="0.75"/>
       <circle cx="18" cy="10" r="3.2" fill="{accent}"/>
       <circle cx="11" cy="23" r="2.8" fill="none" stroke="{accent}" stroke-width="1.5"/>
       <circle cx="25" cy="23" r="2.8" fill="none" stroke="{accent}" stroke-width="1.5"/>
       <circle cx="18" cy="19" r="2.2" fill="{accent}"/>
     </g>"""
     if icon_type == "spire":
-        # Molten spire tower + lava ring
         return f"""
-    <g transform="translate(410, 26)">
-      <rect x="3" y="3" width="30" height="30" rx="6" fill="{accent_dim}" stroke="{accent}" stroke-width="1" opacity="0.9"/>
+    <g transform="translate(414, 24)">
+      <rect x="2" y="2" width="32" height="32" rx="3" fill="{accent_dim}" stroke="{accent}" stroke-width="1"/>
       <polygon points="18,7 22,15 20.5,27 15.5,27 14,15" fill="none" stroke="{accent}" stroke-width="1.5" stroke-linejoin="round"/>
       <circle cx="18" cy="14" r="2" fill="{accent}"/>
       <path d="M8,28 Q13,24.5 18,28 Q23,31.5 28,28" fill="none" stroke="{accent}" stroke-width="1.3" stroke-linecap="round"/>
     </g>"""
-    # shield (we-exec-guard)
     return f"""
-    <g transform="translate(410, 26)">
-      <rect x="3" y="3" width="30" height="30" rx="6" fill="{accent_dim}" stroke="{accent}" stroke-width="1" opacity="0.9"/>
+    <g transform="translate(414, 24)">
+      <rect x="2" y="2" width="32" height="32" rx="3" fill="{accent_dim}" stroke="{accent}" stroke-width="1"/>
       <path d="M18,7 L27,11 V18.5 C27,23.8 23.1,27.6 18,29.5 C12.9,27.6 9,23.8 9,18.5 V11 Z" fill="none" stroke="{accent}" stroke-width="1.5" stroke-linejoin="round"/>
       <path d="M14.2,18.5 L16.8,21.2 L22.2,15.4" fill="none" stroke="{accent}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
     </g>"""
 
 
-def render_hero(theme_name: str, stats: dict[str, Any]) -> str:
+def render_identity_bar(theme_name: str, stats: dict[str, Any]) -> str:
+    """
+    Compact architectural dossier plate directly under the animated hero GIF.
+    Echoes ref 1/6 hollow outline typography + black label bar + yellow marker
+    + ref 1/7 rotating singularity astrolabe ring.
+    """
     c = THEMES[theme_name]
-    w, h = 960, 326
+    w, h = 960, 174
+    is_dark = theme_name == "dark"
     stars = stats["total_stars"]
     orig_repos = stats["public_original_repos"]
-    top_lang_count = min(5, len(stats["languages"]))
-    is_dark = theme_name == "dark"
-    glow_filter = (
+    top_langs = min(5, len(stats["languages"]))
+
+    glow = (
         """
-    <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="3.5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-    <filter id="amberGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="2.5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <filter id="astroGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>"""
         if is_dark
         else """
-    <filter id="cyanGlow"><feMerge><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="amberGlow"><feMerge><feMergeNode in="SourceGraphic"/></feMerge></filter>"""
+    <filter id="astroGlow"><feMerge><feMergeNode in="SourceGraphic"/></feMerge></filter>"""
     )
 
-    pills = [
-        ("PYTHON", c["cyan"], c["cyan_dim"]),
-        ("RUST", c["rust"], c["amber_dim"]),
-        ("JS / TS", c["amber"], c["amber_dim"]),
-        ("FLET HUD", c["cyan"], c["cyan_dim"]),
-        ("THREE.JS", c["magenta"], c["magenta_dim"]),
-        ("⚡ 哈基米", c["magenta"], c["magenta_dim"]),
-    ]
-    pill_svgs = []
-    px = 46
-    for label, fg, bg in pills:
-        pw = max(62, int(len(label) * 7.6 + 22))
-        if "哈基米" in label:
-            pw = 88
-        pill_svgs.append(
-            f'<g transform="translate({px}, 270)">'
-            f'<rect width="{pw}" height="24" rx="4" fill="{bg}" stroke="{fg}" stroke-width="0.9" stroke-opacity="0.55"/>'
-            f'<text x="{pw/2:.1f}" y="15.8" text-anchor="middle" font-family="{FONT_MONO}" '
-            f'font-size="10.5" font-weight="600" letter-spacing="0.6" fill="{fg}">{esc(label)}</text>'
-            f"</g>"
+    # Subtle starfield dots for dark mode (ref 7)
+    stars_bg = ""
+    if is_dark:
+        pts = [
+            (74, 34, 1.1), (190, 22, 0.9), (340, 44, 1.2), (490, 26, 0.8),
+            (610, 38, 1.1), (780, 20, 1.0), (888, 42, 1.3), (120, 148, 0.9),
+            (540, 152, 1.0), (695, 140, 1.2), (912, 134, 0.9),
+        ]
+        stars_bg = "".join(
+            f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c["cyan"]}" opacity="0.45"/>'
+            for x, y, r in pts
         )
-        px += pw + 8
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="hZs-1 (@hZsFN) Tactical HUD Profile Header">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="hZs-1 (@hZsFN) Foundation Operator Dossier">
   <defs>
-    <pattern id="hudGrid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="{c['grid']}" stroke-width="0.8"/>
+    <pattern id="bpGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="{c['grid']}" stroke-width="0.8"/>
     </pattern>
-    <linearGradient id="accentBar" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{c['cyan']}"/>
-      <stop offset="55%" stop-color="{c['amber']}"/>
-      <stop offset="100%" stop-color="{c['magenta']}"/>
+    <linearGradient id="singularityRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="{c['cobalt']}"/>
+      <stop offset="50%" stop-color="{c['violet']}"/>
+      <stop offset="100%" stop-color="{c['cyan']}"/>
     </linearGradient>
-    <linearGradient id="radarSweep" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{c['cyan']}" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="{c['cyan']}" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="earGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{c['amber']}"/>
-      <stop offset="100%" stop-color="{c['magenta']}" stop-opacity="0.85"/>
-    </linearGradient>
-    {glow_filter}
+    {glow}
   </defs>
   <style>
-    .radar-spin {{
-      transform-origin: 760px 136px;
-      animation: spin 14s linear infinite;
+    .astro-spin {{
+      transform-origin: 842px 94px;
+      animation: spin 18s linear infinite;
     }}
-    .ring-counter {{
-      transform-origin: 760px 136px;
-      animation: spinReverse 28s linear infinite;
+    .astro-rev {{
+      transform-origin: 842px 94px;
+      animation: spinRev 28s linear infinite;
     }}
-    .pulse-dot {{
-      animation: pulse 2.4s ease-in-out infinite;
-    }}
-    .blink-cursor {{
+    .blink {{
       animation: blink 1.1s steps(2, start) infinite;
     }}
-    @keyframes spin {{
-      from {{ transform: rotate(0deg); }}
-      to {{ transform: rotate(360deg); }}
-    }}
-    @keyframes spinReverse {{
-      from {{ transform: rotate(360deg); }}
-      to {{ transform: rotate(0deg); }}
-    }}
-    @keyframes pulse {{
-      0%, 100% {{ opacity: 1; }}
-      50% {{ opacity: 0.35; }}
-    }}
-    @keyframes blink {{
-      0%, 49% {{ opacity: 1; }}
-      50%, 100% {{ opacity: 0; }}
-    }}
+    @keyframes spin {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
+    @keyframes spinRev {{ from {{ transform: rotate(360deg); }} to {{ transform: rotate(0deg); }} }}
+    @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
     @media (prefers-reduced-motion: reduce) {{
-      .radar-spin, .ring-counter, .pulse-dot, .blink-cursor {{ animation: none; }}
+      .astro-spin, .astro-rev, .blink {{ animation: none; }}
     }}
   </style>
 
-  <!-- Base Frame -->
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="{c['bg']}" stroke="{c['border']}" stroke-width="1"/>
-  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="11" fill="url(#hudGrid)"/>
+  <!-- Frame -->
+  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="6" fill="{c['bg']}" stroke="{c['border']}" stroke-width="1"/>
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="5" fill="url(#bpGrid)"/>
+  {stars_bg}
+  {corner_brackets(w, h, c['border_hi'], pad=7, arm=9)}
 
-  <!-- Top chromatic tactical trim -->
-  <rect x="46" y="1" width="220" height="2.5" rx="1.25" fill="url(#accentBar)"/>
+  <!-- Giant Hollow Outline Watermark (Ref 1 & 6 Signature!) -->
+  <text x="26" y="145" font-family="{FONT_MONO}" font-size="94" font-weight="800" letter-spacing="8"
+        fill="none" stroke="{c['outline_text']}" stroke-width="1.3">NASCENCE</text>
 
-  <!-- Corner crosshairs (homage to jlu-drcom-ng HUD) -->
-  {corner_crosshairs(w, h, c['cross'], pad=18, arm=7)}
+  <!-- Top Foundation Stark Black Bar + Yellow Marker (Ref 1, 2, 6 Signature!) -->
+  <rect x="26" y="18" width="388" height="20" fill="{c['bar_bg']}"/>
+  <text x="36" y="31.5" font-family="{FONT_MONO}" font-size="10" font-weight="700" letter-spacing="1.8" fill="{c['bar_fg']}">THE FOUNDATION // OPERATOR ARCHIVE // 01</text>
+  <rect x="404" y="22" width="5" height="12" fill="{c['yellow']}"/>
 
-  <!-- Top Telemetry Bar -->
-  <polygon points="46,24 50,28 46,32 42,28" fill="{c['cyan']}"/>
-  <text x="58" y="31.5" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" letter-spacing="2.2" fill="{c['text_sub']}">OPERATOR DOSSIER // hZsFN</text>
-  <text x="914" y="31.5" text-anchor="end" font-family="{FONT_MONO}" font-size="10" letter-spacing="1.6" fill="{c['text_muted']}">JLU · UNIT-01 · 観測中 · EST. 2020</text>
-  <line x1="42" y1="43" x2="918" y2="43" stroke="{c['border']}" stroke-width="1"/>
+  <text x="742" y="31.5" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" letter-spacing="1.4" fill="{c['text_muted']}">VEC_LOCK [JLU · CS] → [ORIGIN_05 // ∞]</text>
 
-  <!-- Left Content Column -->
-  <g>
-    <!-- Anime x Geek sub-tag -->
-    <polygon points="46,66 49.5,69.5 46,73 42.5,69.5" fill="{c['amber']}"/>
-    <text x="58" y="73" font-family="{FONT_SANS}" font-size="12" font-weight="600" letter-spacing="1.4" fill="{c['amber']}">吉林大学 · 极客工坊 × 二次元战术终端</text>
+  <!-- Primary Operator Identity -->
+  <text x="28" y="88" font-family="{FONT_MONO}" font-size="38" font-weight="800" letter-spacing="1" fill="{c['text']}">{esc(DISPLAY_NAME)}</text>
+  <text x="172" y="88" font-family="{FONT_MONO}" font-size="32" fill="{c['text_muted']}">//</text>
+  <text x="220" y="88" font-family="{FONT_MONO}" font-size="34" font-weight="700" fill="{c['cobalt']}" filter="url(#astroGlow)">@{esc(USERNAME)}</text>
+  <rect x="358" y="64" width="9" height="25" fill="{c['yellow']}" class="blink"/>
 
-    <!-- Primary Title -->
-    <text x="44" y="122" font-family="{FONT_MONO}" font-size="40" font-weight="800" letter-spacing="1" fill="{c['text']}">{esc(DISPLAY_NAME)}</text>
-    <text x="192" y="122" font-family="{FONT_MONO}" font-size="34" font-weight="400" fill="{c['text_muted']}">//</text>
-    <text x="242" y="122" font-family="{FONT_MONO}" font-size="36" font-weight="700" letter-spacing="0.5" fill="{c['cyan']}" filter="url(#cyanGlow)">@{esc(USERNAME)}</text>
-    <rect x="384" y="96" width="9" height="27" rx="1.5" fill="{c['magenta']}" class="blink-cursor"/>
+  <text x="28" y="116" font-family="{FONT_SANS}" font-size="14" font-weight="500" fill="{c['text_sub']}">写 HUD 界面、编排多智能体蜂群、给航展战机做 AI 选片。</text>
 
-    <!-- Tagline -->
-    <text x="46" y="151" font-family="{FONT_SANS}" font-size="14.5" font-weight="500" fill="{c['text_sub']}">写 HUD 界面、编排多智能体蜂群、给航展战机做 AI 选片。</text>
+  <!-- Bottom Telemetry Strip + Barcode -->
+  <line x1="26" y1="132" x2="742" y2="132" stroke="{c['border']}" stroke-width="1"/>
+  <rect x="26" y="142" width="108" height="19" rx="2" fill="{c['cobalt_dim']}" stroke="{c['cobalt']}" stroke-width="0.9"/>
+  <text x="80" y="155" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{c['cobalt']}">REPOS · {orig_repos:02d}</text>
 
-    <!-- 3 Structured Feature Bullets -->
-    <g font-family="{FONT_SANS}">
-      <text x="46" y="185" font-family="{FONT_MONO}" font-size="12" fill="{c['cyan']}">+</text>
-      <text x="62" y="185" font-size="13" font-weight="600" fill="{c['text']}">AI Agent 工具链与多智能体编排</text>
-      <text x="268" y="185" font-family="{FONT_MONO}" font-size="11" fill="{c['text_muted']}">DeepSeek Harness · Swarm · Model Lock</text>
+  <rect x="142" y="142" width="112" height="19" rx="2" fill="{c['gold_dim']}" stroke="{c['gold']}" stroke-width="0.9"/>
+  <text x="198" y="155" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{c['gold']}">★ STARS · {stars:02d}</text>
 
-      <text x="46" y="213" font-family="{FONT_MONO}" font-size="12" fill="{c['amber']}">+</text>
-      <text x="62" y="213" font-size="13" font-weight="600" fill="{c['text']}">原生系统工具与 HUD 交互面板</text>
-      <text x="268" y="213" font-family="{FONT_MONO}" font-size="11" fill="{c['text_muted']}">Python · Rust · Win32/ETW · Android</text>
+  <rect x="262" y="142" width="116" height="19" rx="2" fill="{c['violet_dim']}" stroke="{c['violet']}" stroke-width="0.9"/>
+  <text x="320" y="155" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{c['violet']}">STACKS · 0{top_langs}</text>
 
-      <text x="46" y="241" font-family="{FONT_MONO}" font-size="12" fill="{c['magenta']}">+</text>
-      <text x="62" y="241" font-size="13" font-weight="600" fill="{c['text']}">航空摄影 AI 选片与 3D 动作实验</text>
-      <text x="268" y="241" font-family="{FONT_MONO}" font-size="11" fill="{c['text_muted']}">Sony .ARW · YOLO/CLIP · Three.js</text>
-    </g>
+  <rect x="386" y="142" width="124" height="19" rx="2" fill="{c['bg_pill']}" stroke="{c['border']}" stroke-width="0.9"/>
+  <text x="448" y="155" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" fill="{c['text_sub']}">EST. 2020 · ONLINE</text>
 
-    <!-- Bottom Tech Pills -->
-    {"".join(pill_svgs)}
+  {barcode_svg(662, 143, 17, c['text_muted'], c['cobalt'])}
+
+  <!-- Right Panel: Singularity Astrolabe & Clockwork Dial (Refs 1 & 7!) -->
+  <line x1="756" y1="16" x2="756" y2="{h - 16}" stroke="{c['border']}" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="842" y="28" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" letter-spacing="1.6" fill="{c['text_muted']}">ORIGIN_05 // HORIZON</text>
+
+  <!-- Outer dashed clockwork ring -->
+  <g class="astro-rev">
+    <circle cx="842" cy="94" r="54" fill="none" stroke="{c['gold']}" stroke-width="1.2" stroke-dasharray="2 4" opacity="0.8"/>
+    <circle cx="842" cy="94" r="46" fill="none" stroke="{c['cobalt']}" stroke-width="1" stroke-dasharray="14 6 4 6" opacity="0.75"/>
   </g>
 
-  <!-- Right Tactical HUD Panel (Avionics Reticle + Ceobe Perro-Ear Crest) -->
-  <g>
-    <rect x="606" y="56" width="312" height="248" rx="8" fill="{c['bg_panel']}" stroke="{c['border']}" stroke-width="1"/>
-    <!-- Subtle inner corner ticks -->
-    <path d="M614,64 H624 M614,64 V74 M910,64 H900 M910,64 V74 M614,296 H624 M614,296 V286 M910,296 H900 M910,296 V286"
-          stroke="{c['border_hi']}" stroke-width="1.2" fill="none"/>
-
-    <text x="762" y="75" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.5" letter-spacing="2.4" fill="{c['text_muted']}">TACTICAL CORE // PERRO-01</text>
-
-    <!-- Outer static arc & horizon lines -->
-    <path d="M 684,136 A 76,76 0 0,0 836,136" fill="none" stroke="{c['cyan']}" stroke-width="1" stroke-opacity="0.45"/>
-    <line x1="636" y1="136" x2="696" y2="136" stroke="{c['cyan']}" stroke-width="1" stroke-opacity="0.55"/>
-    <line x1="824" y1="136" x2="884" y2="136" stroke="{c['cyan']}" stroke-width="1" stroke-opacity="0.55"/>
-
-    <!-- Rotating dashed telemetry ring -->
-    <g class="ring-counter">
-      <circle cx="760" cy="136" r="60" fill="none" stroke="{c['border_hi']}" stroke-width="1" stroke-dasharray="2 5"/>
-      <circle cx="760" cy="136" r="47" fill="none" stroke="{c['cyan']}" stroke-width="0.9" stroke-dasharray="14 8 4 8" stroke-opacity="0.5"/>
-    </g>
-
-    <!-- Rotating radar sweep sector -->
-    <g class="radar-spin">
-      <path d="M760,136 L760,82 A54,54 0 0,1 807,109 Z" fill="url(#radarSweep)"/>
-      <line x1="760" y1="136" x2="760" y2="82" stroke="{c['cyan']}" stroke-width="1.2" stroke-opacity="0.75"/>
-      <circle cx="760" cy="82" r="2.2" fill="{c['cyan']}"/>
-    </g>
-
-    <!-- Center Emblem: Anime Ceobe Perro Ears + Avionics Diamond Core -->
-    <g transform="translate(760, 136)">
-      <!-- Left & Right tactical fox/perro ears silhouette -->
-      <path d="M-24,-10 L-33,-38 L-10,-22 Z" fill="{c['amber_dim']}" stroke="url(#earGrad)" stroke-width="1.8" stroke-linejoin="round" filter="url(#amberGlow)"/>
-      <path d="M-22,-15 L-28,-31 L-15,-21 Z" fill="{c['magenta']}" fill-opacity="0.42"/>
-      <path d="M24,-10 L33,-38 L10,-22 Z" fill="{c['amber_dim']}" stroke="url(#earGrad)" stroke-width="1.8" stroke-linejoin="round" filter="url(#amberGlow)"/>
-      <path d="M22,-15 L28,-31 L15,-21 Z" fill="{c['magenta']}" fill-opacity="0.42"/>
-
-      <!-- Outer HUD diamond -->
-      <polygon points="0,-24 24,0 0,24 -24,0" fill="{c['bg']}" stroke="{c['cyan']}" stroke-width="1.5" filter="url(#cyanGlow)"/>
-      <!-- Inner diamond -->
-      <polygon points="0,-14 14,0 0,14 -14,0" fill="none" stroke="{c['amber']}" stroke-width="1" stroke-opacity="0.9"/>
-      <!-- Cross ticks -->
-      <line x1="-29" y1="0" x2="29" y2="0" stroke="{c['cyan']}" stroke-width="0.9" stroke-opacity="0.65"/>
-      <line x1="0" y1="-29" x2="0" y2="29" stroke="{c['cyan']}" stroke-width="0.9" stroke-opacity="0.65"/>
-      <!-- Magenta iris core -->
-      <circle cx="0" cy="0" r="4.8" fill="{c['magenta']}"/>
-      <circle cx="-1.5" cy="-1.5" r="1.4" fill="#FFFFFF" opacity="0.9"/>
-    </g>
-
-    <!-- Status Indicator -->
-    <circle cx="718" cy="221" r="3.5" fill="{c['green']}" class="pulse-dot"/>
-    <text x="728" y="224.5" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" letter-spacing="1.6" fill="{c['green']}">ONLINE</text>
-    <line x1="781" y1="215" x2="781" y2="226" stroke="{c['border_hi']}" stroke-width="1"/>
-    <text x="790" y="224.5" font-family="{FONT_MONO}" font-size="10.5" letter-spacing="1" fill="{c['text_sub']}">稼働中</text>
-
-    <!-- Bottom 3 Telemetry Metrics -->
-    <line x1="624" y1="238" x2="900" y2="238" stroke="{c['border']}" stroke-width="1"/>
-
-    <g text-anchor="middle">
-      <text x="668" y="256" font-family="{FONT_MONO}" font-size="9" letter-spacing="1" fill="{c['text_muted']}">ORIG REPOS</text>
-      <text x="668" y="284" font-family="{FONT_MONO}" font-size="22" font-weight="700" fill="{c['text']}">{orig_repos}</text>
-
-      <line x1="715" y1="248" x2="715" y2="288" stroke="{c['border']}" stroke-width="1"/>
-
-      <text x="762" y="256" font-family="{FONT_MONO}" font-size="9" letter-spacing="1" fill="{c['text_muted']}">TOTAL STARS</text>
-      <text x="762" y="284" font-family="{FONT_MONO}" font-size="22" font-weight="700" fill="{c['amber']}">{stars}</text>
-
-      <line x1="809" y1="248" x2="809" y2="288" stroke="{c['border']}" stroke-width="1"/>
-
-      <text x="856" y="256" font-family="{FONT_MONO}" font-size="9" letter-spacing="1" fill="{c['text_muted']}">CORE STACKS</text>
-      <text x="856" y="284" font-family="{FONT_MONO}" font-size="22" font-weight="700" fill="{c['cyan']}">{top_lang_count}</text>
-    </g>
+  <!-- Rotating singularity ellipses -->
+  <g class="astro-spin">
+    <ellipse cx="842" cy="94" rx="50" ry="18" transform="rotate(-24 842 94)" fill="none" stroke="url(#singularityRing)" stroke-width="1.5"/>
+    <ellipse cx="842" cy="94" rx="44" ry="14" transform="rotate(36 842 94)" fill="none" stroke="{c['cyan']}" stroke-width="1" opacity="0.75"/>
+    <circle cx="892" cy="94" r="2.6" fill="{c['yellow']}"/>
   </g>
+
+  <!-- Core event horizon -->
+  <circle cx="842" cy="94" r="23" fill="{c['bar_bg_dark']}" stroke="url(#singularityRing)" stroke-width="2.2" filter="url(#astroGlow)"/>
+  <!-- 4-point star pupil (Ref 7!) -->
+  <path d="M842,81 L844.5,91.5 L855,94 L844.5,96.5 L842,107 L839.5,96.5 L829,94 L839.5,91.5 Z" fill="{c['yellow']}"/>
+  <circle cx="842" cy="94" r="2.2" fill="#FFFFFF"/>
+
+  <text x="842" y="160" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" letter-spacing="1.4" fill="{c['cobalt']}">SINGULARITY LOCK // ∞</text>
 </svg>
 """
 
@@ -610,89 +532,89 @@ def render_mission_card(mission: dict[str, Any], theme_name: str, stars: int) ->
     accent_key = mission["accent"]
     accent = c[accent_key]
     dim_map = {
+        "cobalt": c["cobalt_dim"],
         "cyan": c["cyan_dim"],
-        "amber": c["amber_dim"],
-        "magenta": c["magenta_dim"],
-        "rust": c["amber_dim"],
-        "blue": c["cyan_dim"],
+        "violet": c["violet_dim"],
+        "gold": c["gold_dim"],
     }
-    accent_dim = dim_map.get(accent_key, c["cyan_dim"])
+    accent_dim = dim_map.get(accent_key, c["cobalt_dim"])
     lang = mission["lang"]
     lang_color = LANG_COLORS.get(lang, LANG_COLORS["Other"])[theme_name]
 
-    # Build small tags on bottom-left after language indicator (dynamic gap)
     tags_svg = []
-    tx = max(106, int(42 + len(lang) * 7.6 + 16))
+    tx = max(106, int(42 + len(lang) * 7.6 + 14))
     for tag in mission["tags"]:
-        tw = max(48, int(len(tag) * 6.8 + 16))
+        tw = max(46, int(len(tag) * 6.8 + 15))
         tags_svg.append(
-            f'<g transform="translate({tx}, 137)">'
-            f'<rect width="{tw}" height="20" rx="4" fill="{c["bg_pill"]}" stroke="{c["border"]}" stroke-width="0.9"/>'
+            f'<g transform="translate({tx}, 139)">'
+            f'<rect width="{tw}" height="20" rx="2.5" fill="{c["bg_pill"]}" stroke="{c["border"]}" stroke-width="0.9"/>'
             f'<text x="{tw/2:.1f}" y="13.5" text-anchor="middle" font-family="{FONT_MONO}" '
-            f'font-size="9.5" fill="{c["text_sub"]}">{esc(tag)}</text>'
+            f'font-size="9.3" fill="{c["text_sub"]}">{esc(tag)}</text>'
             f"</g>"
         )
         tx += tw + 6
 
-    star_display = f"★ {stars}" if stars > 0 else "LIVE"
-    star_fg = c["amber"] if stars > 0 else c["green"]
-    star_bg = c["amber_dim"] if stars > 0 else c["green_dim"]
-    star_w = 56 if stars >= 10 else 50
+    star_display = f"★ {stars}" if stars > 0 else "ACTIVE"
+    star_fg = c["gold"] if stars > 0 else c["cobalt"]
+    star_bg = c["gold_dim"] if stars > 0 else c["cobalt_dim"]
+    star_w = 58 if stars >= 10 or stars == 0 else 50
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(mission['title'])} repository card">
-  <!-- Card Frame -->
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{c['bg_card']}" stroke="{c['border']}" stroke-width="1"/>
+  <!-- Architectural Card Frame -->
+  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="6" fill="{c['bg_card']}" stroke="{c['border']}" stroke-width="1"/>
 
-  <!-- Left Tactical Accent Strip -->
-  <rect x="1" y="16" width="3" height="{h - 32}" rx="1.5" fill="{accent}"/>
+  <!-- Left Blueprint Vertical Edge Accent -->
+  <rect x="0.5" y="0.5" width="4" height="{h - 1}" rx="2" fill="{accent}"/>
 
-  <!-- Subtle top-right corner bracket -->
-  <path d="M{w - 18},10 H{w - 10} V18" fill="none" stroke="{c['border_hi']}" stroke-width="1.2"/>
-  <path d="M18,{h - 10} H10 V{h - 18}" fill="none" stroke="{c['border_hi']}" stroke-width="1.2"/>
+  <!-- Giant Hollow Index Watermark (Ref 6 "05" motif) -->
+  <text x="352" y="122" font-family="{FONT_MONO}" font-size="68" font-weight="800"
+        fill="none" stroke="{c['outline_text']}" stroke-width="1.2">{esc(mission['num'])}</text>
 
-  <!-- Top Mission Header -->
-  <polygon points="24,25 27.5,28.5 24,32 20.5,28.5" fill="{accent}"/>
-  <text x="34" y="32" font-family="{FONT_MONO}" font-size="10" font-weight="600" letter-spacing="1.6" fill="{c['text_muted']}">{esc(mission['code'])}</text>
-  <rect x="122" y="20" width="{len(mission['badge']) * 6.8 + 16:.0f}" height="17" rx="3.5" fill="{accent_dim}"/>
-  <text x="{122 + (len(mission['badge']) * 6.8 + 16)/2:.1f}" y="31.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1" fill="{accent}">{esc(mission['badge'])}</text>
+  <!-- Top Foundation High-Contrast Label Bar + Yellow Dot -->
+  <rect x="18" y="16" width="154" height="19" fill="{c['bar_bg']}"/>
+  <text x="26" y="29" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="{c['bar_fg']}">{esc(mission['code'])}</text>
+  <rect x="163" y="20" width="4" height="11" fill="{c['yellow']}"/>
+
+  <rect x="178" y="16" width="{len(mission['badge']) * 6.8 + 16:.0f}" height="19" fill="{accent_dim}" stroke="{accent}" stroke-width="0.8"/>
+  <text x="{178 + (len(mission['badge']) * 6.8 + 16)/2:.1f}" y="29" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1" fill="{accent}">{esc(mission['badge'])}</text>
 
   <!-- Mission Vector Icon -->
   {mission_icon(mission['icon'], accent, accent_dim, c['text_muted'])}
 
   <!-- Repo Title -->
-  <text x="22" y="66" font-family="{FONT_MONO}" font-size="19.5" font-weight="700" fill="{c['text']}">{esc(mission['title'])}</text>
+  <text x="20" y="68" font-family="{FONT_MONO}" font-size="20" font-weight="800" fill="{c['text']}">{esc(mission['title'])}</text>
 
   <!-- 2-line Description -->
-  <text x="22" y="94" font-family="{FONT_SANS}" font-size="12.5" font-weight="500" fill="{c['text_sub']}">{esc(mission['line1'])}</text>
-  <text x="22" y="114" font-family="{FONT_SANS}" font-size="12" fill="{c['text_muted']}">{esc(mission['line2'])}</text>
+  <text x="20" y="95" font-family="{FONT_SANS}" font-size="12.5" font-weight="500" fill="{c['text_sub']}">{esc(mission['line1'])}</text>
+  <text x="20" y="115" font-family="{FONT_SANS}" font-size="12" fill="{c['text_muted']}">{esc(mission['line2'])}</text>
 
   <!-- Divider -->
-  <line x1="22" y1="128" x2="{w - 22}" y2="128" stroke="{c['border']}" stroke-width="0.9"/>
+  <line x1="20" y1="130" x2="{w - 20}" y2="130" stroke="{c['border']}" stroke-width="0.9"/>
 
-  <!-- Footer: Language + Tags + Stars -->
-  <circle cx="28" cy="147" r="4.5" fill="{lang_color}"/>
-  <text x="39" y="151" font-family="{FONT_MONO}" font-size="11.5" font-weight="600" fill="{c['text']}">{esc(lang)}</text>
+  <!-- Footer -->
+  <circle cx="26" cy="149" r="4.3" fill="{lang_color}"/>
+  <text x="37" y="153" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="{c['text']}">{esc(lang)}</text>
 
   {"".join(tags_svg)}
 
-  <g transform="translate({w - 22 - star_w}, 136)">
-    <rect width="{star_w}" height="22" rx="4.5" fill="{star_bg}" stroke="{star_fg}" stroke-width="0.8" stroke-opacity="0.5"/>
-    <text x="{star_w/2:.1f}" y="14.8" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="{star_fg}">{esc(star_display)}</text>
+  <g transform="translate({w - 20 - star_w}, 138)">
+    <rect width="{star_w}" height="22" rx="2.5" fill="{star_bg}" stroke="{star_fg}" stroke-width="0.9"/>
+    <text x="{star_w/2:.1f}" y="14.8" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{star_fg}">{esc(star_display)}</text>
   </g>
 </svg>
 """
 
 
 def render_telemetry(theme_name: str, stats: dict[str, Any]) -> str:
+    """Architectural monograph bottom-sheet style telemetry (Ref 2 FIG.01 + DWG REV.05)."""
     c = THEMES[theme_name]
-    w, h = 960, 224
+    w, h = 960, 232
     langs: list[tuple[str, int]] = stats["languages"]
     total_bytes = sum(v for _, v in langs) or 1
 
-    # Stacked language progress bar (left panel, x=34..450, width=416)
-    bar_x = 34.0
-    bar_w = 416.0
-    bar_y = 76
+    bar_x = 30.0
+    bar_w = 420.0
+    bar_y = 74
     bar_h = 12
     segments = []
     cur_x = bar_x
@@ -707,45 +629,43 @@ def render_telemetry(theme_name: str, stats: dict[str, Any]) -> str:
         )
         cur_x += seg_w
 
-    # Language legend (2 columns x 3 rows)
     legend_svg = []
     for i, (lname, lbytes) in enumerate(langs[:6]):
         col = i % 2
         row = i // 2
-        lx = 36 + col * 214
-        ly = 116 + row * 31
+        lx = 32 + col * 214
+        ly = 114 + row * 33
         pct = lbytes / total_bytes * 100
         color = LANG_COLORS.get(lname, LANG_COLORS["Other"])[theme_name]
         legend_svg.append(
             f'<g transform="translate({lx}, {ly})">'
-            f'<circle cx="5" cy="-4" r="4.2" fill="{color}"/>'
-            f'<text x="16" y="0" font-family="{FONT_MONO}" font-size="12" font-weight="600" fill="{c["text"]}">{esc(lname)}</text>'
-            f'<text x="192" y="0" text-anchor="end" font-family="{FONT_MONO}" font-size="11.5" fill="{c["text_sub"]}">{pct:4.1f}%</text>'
-            f'<rect x="16" y="7" width="176" height="3" rx="1.5" fill="{c["track"]}"/>'
-            f'<rect x="16" y="7" width="{max(4.0, 176 * (lbytes / total_bytes)):.1f}" height="3" rx="1.5" fill="{color}" opacity="0.85"/>'
+            f'<rect x="0" y="-8" width="8" height="8" rx="1.5" fill="{color}"/>'
+            f'<text x="15" y="0" font-family="{FONT_MONO}" font-size="12" font-weight="700" fill="{c["text"]}">{esc(lname)}</text>'
+            f'<text x="194" y="0" text-anchor="end" font-family="{FONT_MONO}" font-size="11.5" fill="{c["text_sub"]}">{pct:4.1f}%</text>'
+            f'<rect x="15" y="7" width="179" height="3" fill="{c["track"]}"/>'
+            f'<rect x="15" y="7" width="{max(4.0, 179 * (lbytes / total_bytes)):.1f}" height="3" fill="{color}"/>'
             f"</g>"
         )
 
-    # Right panel: Tactical Loadout rows
     loadout = [
-        ("AGENTS", c["amber"], ["DeepSeek Harness", "Cordis", "Multi-Agent Swarm"]),
-        ("SYSTEMS", c["rust"], ["Rust 2024", "Win32 / ETW", "Python", "Kotlin"]),
+        ("AGENTS", c["gold"], ["DeepSeek Harness", "Cordis", "Multi-Agent Swarm"]),
+        ("SYSTEMS", c["cobalt"], ["Rust 2024", "Win32 / ETW", "Python", "Kotlin"]),
         ("UI / 3D", c["cyan"], ["Flet HUD", "Three.js", "WebGL", "Compose"]),
-        ("VISION", c["magenta"], ["YOLO11-seg", "CLIP", "Sony .ARW", "LibRaw"]),
+        ("VISION", c["violet"], ["YOLO11-seg", "CLIP", "Sony .ARW", "LibRaw"]),
     ]
     loadout_svg = []
     for r_idx, (cat, cat_col, items) in enumerate(loadout):
-        ry = 78 + r_idx * 34
+        ry = 76 + r_idx * 34
         loadout_svg.append(
-            f'<text x="514" y="{ry + 14}" font-family="{FONT_MONO}" font-size="10.5" '
+            f'<text x="512" y="{ry + 14.5}" font-family="{FONT_MONO}" font-size="10.5" '
             f'font-weight="700" letter-spacing="1.2" fill="{cat_col}">{esc(cat)}</text>'
         )
-        ix = 592
+        ix = 590
         for item in items:
             iw = max(56, int(len(item) * 6.8 + 18))
             loadout_svg.append(
                 f'<g transform="translate({ix}, {ry})">'
-                f'<rect width="{iw}" height="22" rx="4.5" fill="{c["bg_pill"]}" stroke="{c["border"]}" stroke-width="0.9"/>'
+                f'<rect width="{iw}" height="22" rx="2.5" fill="{c["bg_pill"]}" stroke="{c["border"]}" stroke-width="0.9"/>'
                 f'<text x="{iw/2:.1f}" y="14.5" text-anchor="middle" font-family="{FONT_MONO}" '
                 f'font-size="10.2" fill="{c["text"]}">{esc(item)}</text>'
                 f"</g>"
@@ -754,36 +674,37 @@ def render_telemetry(theme_name: str, stats: dict[str, Any]) -> str:
 
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d UTC")
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Language Telemetry and Tactical Loadout">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Language Telemetry and Architectural Loadout">
   <defs>
     <clipPath id="barClip">
-      <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="6"/>
+      <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="2"/>
     </clipPath>
   </defs>
 
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="{c['bg_card']}" stroke="{c['border']}" stroke-width="1"/>
-  {corner_crosshairs(w, h, c['cross'], pad=15, arm=5)}
+  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="6" fill="{c['bg_card']}" stroke="{c['border']}" stroke-width="1"/>
+  {corner_brackets(w, h, c['border_hi'], pad=7, arm=8)}
 
-  <!-- Center Divider -->
-  <line x1="482" y1="22" x2="482" y2="{h - 22}" stroke="{c['border']}" stroke-width="1" stroke-dasharray="3 4"/>
+  <!-- Center Blueprint Rule -->
+  <line x1="482" y1="18" x2="482" y2="{h - 18}" stroke="{c['border']}" stroke-width="1" stroke-dasharray="3 3"/>
 
-  <!-- Left Panel: Language Telemetry -->
-  <polygon points="38,34 41.5,37.5 38,41 34.5,37.5" fill="{c['cyan']}"/>
-  <text x="49" y="41" font-family="{FONT_MONO}" font-size="11" font-weight="700" letter-spacing="1.8" fill="{c['text']}">LANGUAGE TELEMETRY</text>
-  <text x="450" y="41" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" letter-spacing="1" fill="{c['text_muted']}">PUBLIC ORIGINAL REPOS</text>
-  <line x1="34" y1="53" x2="450" y2="53" stroke="{c['border']}" stroke-width="0.9"/>
+  <!-- Left Panel Header Bar (Ref 2 FIG.01) -->
+  <rect x="30" y="22" width="230" height="20" fill="{c['bar_bg']}"/>
+  <text x="39" y="35.5" font-family="{FONT_MONO}" font-size="10" font-weight="700" letter-spacing="1.5" fill="{c['bar_fg']}">FIG.01 // LANGUAGE RATIO</text>
+  <rect x="251" y="26" width="4" height="12" fill="{c['yellow']}"/>
+  <text x="450" y="35.5" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" letter-spacing="1" fill="{c['text_muted']}">PUBLIC ORIGINAL REPOS</text>
+  <line x1="30" y1="52" x2="450" y2="52" stroke="{c['border']}" stroke-width="0.9"/>
 
-  <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="6" fill="{c['track']}"/>
+  <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="2" fill="{c['track']}"/>
   <g clip-path="url(#barClip)">
     {"".join(segments)}
   </g>
   {"".join(legend_svg)}
 
-  <!-- Right Panel: Tactical Loadout -->
-  <polygon points="518,34 521.5,37.5 518,41 514.5,37.5" fill="{c['amber']}"/>
-  <text x="529" y="41" font-family="{FONT_MONO}" font-size="11" font-weight="700" letter-spacing="1.8" fill="{c['text']}">TACTICAL LOADOUT</text>
-  <text x="926" y="41" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" letter-spacing="1" fill="{c['text_muted']}">SYNC · {esc(stamp)}</text>
-  <line x1="514" y1="53" x2="926" y2="53" stroke="{c['border']}" stroke-width="0.9"/>
+  <!-- Right Panel Header Bar (Ref 2 DWG REV.05) -->
+  <rect x="512" y="22" width="218" height="20" fill="{c['cobalt']}"/>
+  <text x="521" y="35.5" font-family="{FONT_MONO}" font-size="10" font-weight="700" letter-spacing="1.5" fill="#FFFFFF">DWG.02 // STACK LOADOUT</text>
+  <text x="930" y="35.5" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" letter-spacing="1" fill="{c['text_muted']}">SYNC · {esc(stamp)}</text>
+  <line x1="512" y1="52" x2="930" y2="52" stroke="{c['border']}" stroke-width="0.9"/>
 
   {"".join(loadout_svg)}
 </svg>
@@ -791,32 +712,20 @@ def render_telemetry(theme_name: str, stats: dict[str, Any]) -> str:
 
 
 def render_footer(theme_name: str) -> str:
+    """Ref 2 bottom bar homage: stark black strip + elevation + yellow end block."""
     c = THEMES[theme_name]
-    w, h = 960, 56
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Tactical HUD Footer">
-  <defs>
-    <linearGradient id="footLine" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{c['cyan']}" stop-opacity="0"/>
-      <stop offset="25%" stop-color="{c['cyan']}" stop-opacity="0.8"/>
-      <stop offset="50%" stop-color="{c['amber']}" stop-opacity="0.9"/>
-      <stop offset="75%" stop-color="{c['magenta']}" stop-opacity="0.8"/>
-      <stop offset="100%" stop-color="{c['magenta']}" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{c['bg']}" stroke="{c['border']}" stroke-width="1"/>
-  <rect x="60" y="1" width="840" height="2" fill="url(#footLine)"/>
-  <path d="M13,28 H23 M18,23 V33 M937,28 H947 M942,23 V33" stroke="{c['cross']}" stroke-width="1" stroke-linecap="square"/>
+    w, h = 960, 54
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Foundation Archive Footer">
+  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="6" fill="{c['bg']}" stroke="{c['border']}" stroke-width="1"/>
+  {corner_brackets(w, h, c['border_hi'], pad=6, arm=6)}
 
-  <!-- Mini Perro-Ear icon on left -->
-  <g transform="translate(46, 29)">
-    <path d="M-8,-1 L-11,-11 L-3,-5 Z" fill="{c['amber']}"/>
-    <path d="M8,-1 L11,-11 L3,-5 Z" fill="{c['amber']}"/>
-    <polygon points="0,-7 7,0 0,7 -7,0" fill="none" stroke="{c['cyan']}" stroke-width="1.3"/>
-    <circle cx="0" cy="0" r="2.2" fill="{c['magenta']}"/>
-  </g>
+  <rect x="24" y="16" width="548" height="22" fill="{c['bar_bg']}"/>
+  <text x="36" y="30.5" font-family="{FONT_MONO}" font-size="10.2" font-weight="700" letter-spacing="1.6" fill="{c['bar_fg']}">NIGHTY NIGHT, OBSCURE UNIVERSE // hZs-1 // ELEVATION 1:1000 // ∞</text>
+  <rect x="562" y="20" width="5" height="14" fill="{c['yellow']}"/>
 
-  <text x="68" y="32" font-family="{FONT_MONO}" font-size="10.5" letter-spacing="1.6" fill="{c['text_sub']}">END OF TRANSMISSION // hZs-1 · STAY CURIOUS, KEEP SHIPPING</text>
-  <text x="920" y="32" text-anchor="end" font-family="{FONT_MONO}" font-size="10" letter-spacing="1.4" fill="{c['text_muted']}">DUAL-THEME HUD · AUTO-SYNCED</text>
+  {barcode_svg(600, 18, 18, c['text_muted'], c['cobalt'])}
+
+  <text x="936" y="30.5" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" letter-spacing="1.4" fill="{c['text_muted']}">DUAL-THEME ARCHIVE · AUTO-SYNCED</text>
 </svg>
 """
 
@@ -828,9 +737,9 @@ def main() -> int:
 
     generated: list[Path] = []
     for theme in ("dark", "light"):
-        p_hero = ASSETS_DIR / f"hero-{theme}.svg"
-        p_hero.write_text(render_hero(theme, stats), encoding="utf-8")
-        generated.append(p_hero)
+        p_id = ASSETS_DIR / f"identity-bar-{theme}.svg"
+        p_id.write_text(render_identity_bar(theme, stats), encoding="utf-8")
+        generated.append(p_id)
 
         for mission in PINNED_MISSIONS:
             s_count = int(repo_stars.get(mission["repo"], 0))
@@ -847,7 +756,7 @@ def main() -> int:
         generated.append(p_foot)
 
     print(
-        f"Generated {len(generated)} SVG assets in {ASSETS_DIR} "
+        f"Generated {len(generated)} Foundation-style SVG assets in {ASSETS_DIR} "
         f"(repos={stats['public_original_repos']}, stars={stats['total_stars']})."
     )
     return 0
